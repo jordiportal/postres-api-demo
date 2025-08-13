@@ -1,0 +1,35 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:16
+    container_name: pl_demo_db
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app_password
+      POSTGRES_DB: finance_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d finance_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    image: registry.khlloreda.es/postgres-pl-demo:1.0.0
+    container_name: pl_demo_api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://app:app_password@db:5432/finance_db
+      PORT: 3000
+    ports:
+      - "3000:3000"
+volumes:
+  db_data:
+
+

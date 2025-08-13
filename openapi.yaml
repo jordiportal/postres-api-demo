@@ -1,0 +1,77 @@
+openapi: 3.0.3
+info:
+  title: API Finanzas P&L Demo
+  version: 1.0.0
+  description: |
+    API de demo para exponer esquema de BD y ejecutar consultas SQL read-only.
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      summary: Estado del servicio
+      responses:
+        '200':
+          description: OK
+  /api/schema:
+    get:
+      summary: Devuelve el esquema completo de la base de datos
+      responses:
+        '200':
+          description: Esquema
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tables:
+                    type: array
+                    items:
+                      type: object
+                  columns:
+                    type: array
+                    items:
+                      type: object
+                  constraints:
+                    type: array
+                    items:
+                      type: object
+  /api/query:
+    post:
+      summary: Ejecuta una consulta SQL de solo lectura (SELECT)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sql:
+                  type: string
+                params:
+                  type: array
+                  items:
+                    oneOf:
+                      - type: string
+                      - type: number
+                      - type: boolean
+      responses:
+        '200':
+          description: Resultado de la consulta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rows:
+                    type: array
+                    items:
+                      type: object
+                  rowCount:
+                    type: integer
+                  fields:
+                    type: array
+                    items:
+                      type: string
+
+
